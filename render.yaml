@@ -1,0 +1,9 @@
+# Render Blueprint: one free web service, no database needed (SQLite on the service's disk).
+# Free services sleep when idle and lose their disk on restart; the demo then starts a fresh
+# simulated day. Set DATABASE_URL to a PostgreSQL database to keep the event log across restarts.
+services:
+  - type: web
+    name: blanc-live
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health

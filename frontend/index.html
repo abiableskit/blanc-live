@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blanc Live · Delivery tracking</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="/static/vendor/chart-4.4.1.umd.js"></script>
+<style>
+:root{--navy:#0f2540;--navy2:#1b3a5c;--teal:#14a3a3;--teal-soft:#e3f5f5;--ink:#16202c;--muted:#5d6b7a;--line:#e2e7ee;--bg:#f5f7fa;--card:#fff;--red:#c2410c;--red-soft:#fdeee6;--amber:#b7791f;--amber-soft:#fdf5e3;--green:#15803d;--green-soft:#e6f4ea;--blue:#2563eb}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:14px;line-height:1.45}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;margin:0}h3{font-size:15px;margin-bottom:8px}
+header{background:var(--navy);color:#fff;padding:14px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header .brand{font-family:"Space Grotesk";font-weight:700;font-size:18px}header .brand span{color:var(--teal)}
+header .sub{color:#b9c7d8;font-size:13px}.clock{margin-left:auto;font:600 15px "Space Grotesk";display:flex;gap:10px;align-items:center}
+.dot{width:9px;height:9px;border-radius:50%;background:#22c55e;display:inline-block;box-shadow:0 0 0 3px rgba(34,197,94,.25)}.dot.off{background:#94a3b8;box-shadow:none}
+.banner{background:var(--amber-soft);color:#7a4f0e;padding:8px 24px;font-size:13px;border-bottom:1px solid #f1e0b8}
+nav{display:flex;gap:4px;padding:0 24px;background:var(--navy2);overflow-x:auto}
+nav button{background:none;border:0;color:#c9d6e5;padding:11px 14px;font:500 14px Inter;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+nav button.on{color:#fff;border-bottom-color:var(--teal)}
+main{padding:20px 24px;max-width:1320px;margin:0 auto}
+.row{display:flex;gap:16px;flex-wrap:wrap}.grow{flex:1;min-width:280px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.kpi .l{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}.kpi .v{font:600 22px "Space Grotesk";margin-top:4px}.kpi .n{color:var(--muted);font-size:12px}
+.btn{font:500 13px Inter;padding:7px 12px;border-radius:7px;border:1px solid var(--navy);background:var(--navy);color:#fff;cursor:pointer}
+.btn.alt{background:#fff;color:var(--navy)}.btn.danger{background:var(--red);border-color:var(--red)}.btn.sm{padding:4px 9px;font-size:12px}.btn:disabled{opacity:.5}
+select{font:13px Inter;padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:500;font-size:12px;background:#fafbfc;position:sticky;top:0}td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tablewrap{overflow:auto;max-height:560px}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:500;white-space:nowrap}
+.high,.late{background:var(--red-soft);color:var(--red)}.medium{background:var(--amber-soft);color:var(--amber)}.ok,.Delivered,.resolved{background:var(--green-soft);color:var(--green)}.grey,.Booked,.Dispatched,.Arrived,.open{background:#eef1f5;color:var(--muted)}.Failed{background:var(--red-soft);color:var(--red)}
+.neg{color:var(--red)}.muted{color:var(--muted)}.small{font-size:12px}
+.section{display:none}.section.on{display:block}
+#map{width:100%;height:auto;background:#eef3f8;border-radius:8px;display:block}
+.alert{border-left:3px solid var(--amber);padding:8px 10px;margin-bottom:8px;background:#fffdf7;border-radius:0 6px 6px 0}.alert.high{border-left-color:var(--red);background:#fff8f5;color:inherit}
+.alert .k{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:8px}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.flow{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap;margin-bottom:16px}.flow .st{flex:1;min-width:150px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}.flow .st b{font-family:"Space Grotesk"}.flow .arrow{align-self:center;color:var(--teal);font-size:20px}
+.toast{position:fixed;bottom:18px;right:18px;background:var(--navy);color:#fff;padding:12px 16px;border-radius:9px;max-width:440px;display:none;z-index:20}
+.scroll{max-height:520px;overflow:auto}
+@media (max-width:640px){header,nav,main,.banner{padding-left:16px;padding-right:16px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Blanc <span>Live</span></div>
+  <div class="sub">Real-time delivery tracking · a Blanc Data demonstration</div>
+  <div class="clock"><span class="dot" id="live-dot"></span><span id="clock">connecting…</span></div>
+</header>
+<div class="banner">Demonstration only. Vehicles, orders, customers and events are synthetic and simulated on a speeded-up clock. Town positions are approximate.</div>
+<nav id="nav">
+  <button data-s="live" class="on">Live operations</button>
+  <button data-s="deliv">Deliveries</button>
+  <button data-s="alerts">Alerts and notifications</button>
+  <button data-s="health">Stream health</button>
+  <button data-s="history">History</button>
+</nav>
+<main>
+  <section class="section on" id="s-live">
+    <div class="kpis" id="kpis"></div>
+    <div class="row">
+      <div class="card grow" style="flex:1.6">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h3 style="margin:0">Fleet now</h3>
+          <div class="controls"><span class="small muted">Clock speed</span>
+            <select id="speed"><option value="30">30x</option><option value="60" selected>60x</option><option value="120">120x</option><option value="240">240x</option></select>
+            <select id="bd-vehicle"></select><button class="btn danger sm" id="bd">Inject breakdown</button></div></div>
+        <svg id="map" viewBox="0 0 640 620" role="img" aria-label="Map of vehicle positions"></svg>
+        <div class="legend"><span><i style="background:var(--blue)"></i>moving</span><span><i style="background:var(--green)"></i>at a stop</span><span><i style="background:var(--amber)"></i>at the border</span><span><i style="background:var(--red)"></i>stationary off-route</span><span><i style="background:#94a3b8"></i>loading or finished</span></div>
+      </div>
+      <div class="card grow"><h3>Open alerts</h3><div id="alerts-live" class="scroll"></div></div>
+    </div>
+    <div class="card" style="margin-top:16px"><h3>Vehicles</h3><div class="tablewrap" id="veh-table"></div></div>
+  </section>
+
+  <section class="section" id="s-deliv">
+    <div class="controls" style="margin-bottom:12px"><select id="d-status"><option value="">All of today's orders</option><option value="open">Not yet delivered</option><option>Delivered</option><option>Failed</option></select><span class="small muted">Sorted by forecast lateness. Notify a customer before they call.</span></div>
+    <div class="card"><div class="tablewrap" id="deliv-table"></div></div>
+  </section>
+
+  <section class="section" id="s-alerts">
+    <div class="row">
+      <div class="card grow" style="flex:1.5"><h3>Alert history</h3><div class="tablewrap" id="alert-table"></div></div>
+      <div class="card grow"><h3>Customer notifications sent</h3><p class="small muted">Simulated: written to an outbox table, not actually sent.</p><div class="scroll" id="notif"></div></div>
+    </div>
+  </section>
+
+  <section class="section" id="s-health">
+    <div class="flow">
+      <div class="st"><b>Sources</b><div class="small muted">Vehicle GPS every 2 min, warehouse dock events, order database</div></div><div class="arrow">→</div>
+      <div class="st"><b>Change capture</b><div class="small muted">Database triggers record every order change; a connector publishes them. The order app is unchanged</div></div><div class="arrow">→</div>
+      <div class="st"><b>Event log</b><div class="small muted">Append-only, ordered by offset. Kept 3 days for replay</div></div><div class="arrow">→</div>
+      <div class="st"><b>Processor</b><div class="small muted">Event-time windows, late-data handling, ETAs, alerts. State and offset committed together</div></div>
+    </div>
+    <div class="kpis" id="hkpis"></div>
+    <div class="card" style="margin-bottom:16px"><h3>Try it</h3>
+      <p class="small muted" style="margin:0 0 10px">Pause the processor and events keep arriving, so lag grows. Resume and it catches up from its committed offset with nothing lost or double-counted. Replay throws away all live state and rebuilds it from the event log.</p>
+      <div class="controls"><button class="btn" id="pause">Pause processor</button><button class="btn alt" id="replay">Replay from the start of the log</button><button class="btn alt" id="reset">Reset demo</button></div></div>
+    <div class="row">
+      <div class="card grow" style="flex:2"><h3>Events per 5-minute window (event time)</h3><canvas id="c-thru" height="110"></canvas></div>
+      <div class="card grow"><h3>Events in the log by topic</h3><div id="topics"></div></div>
+    </div>
+  </section>
+
+  <section class="section" id="s-history">
+    <p class="muted small">Computed by scanning the same event log the live view runs on: one event history serves operations and later analysis.</p>
+    <div class="row">
+      <div class="card grow"><h3>On-time delivery by day</h3><div id="h-day"></div></div>
+      <div class="card grow"><h3>On-time delivery by route</h3><div id="h-route"></div></div>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
